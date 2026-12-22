@@ -65,9 +65,7 @@
         art: A.square, tag: 'The village square',
         text: s => {
           const r = ROLES[s.role];
-          return r.text + '
-
-' + 'The square is waking up. Mira the baker is carrying a tray of warm buns to her stall when the tray tips — buns roll across the stones.\n\nBy the fountain, a small kid is looking up at a red kite stuck high in an old oak tree.\n\nOn a bench at the edge of the square, a traveller with dusty boots sits alone, watching everyone else.';
+          return r.text + String.fromCharCode(10,10) + 'The square is waking up. Mira the baker is carrying a tray of warm buns to her stall when the tray tips — buns roll across the stones.\n\nBy the fountain, a small kid is looking up at a red kite stuck high in an old oak tree.\n\nOn a bench at the edge of the square, a traveller with dusty boots sits alone, watching everyone else.';
         },
         choices: [
           { t: 'Pick up the buns with Mira. Give one to the kid afterwards.', hint: 'Kind', fx: s => { s.kind += 1; s.kid += 1; }, go: 'afterSquare' },
