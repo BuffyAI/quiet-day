@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiet Day — a peaceful village story</title>
+  <meta name="description" content="Quiet Day: a small peaceful role-play story by Buffy. Pick who you are, make a few gentle choices, and see how your quiet day ends in a small lantern-lit village." />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; min-height: 100%; }
+    body { font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif; color: #f3ecd8; background: #14110d;
+      background-image: radial-gradient(circle at 20% 0%, rgba(255, 200, 120, .16), transparent 45%), radial-gradient(circle at 85% 100%, rgba(120, 170, 255, .12), transparent 45%);
+      display: flex; align-items: center; justify-content: center; padding: 18px; }
+    #app { width: min(680px, 100%); background: rgba(30, 25, 18, .82); border: 1px solid rgba(255, 220, 160, .16); border-radius: 22px;
+      padding: 28px 30px 26px; box-shadow: 0 24px 70px rgba(0, 0, 0, .55); }
+    #art { height: 92px; border-radius: 14px; margin-bottom: 18px; display: flex; align-items: center; justify-content: center; font-size: 44px; letter-spacing: 8px;
+      background: linear-gradient(180deg, #263452, #3c2c45 55%, #5a3d2e); box-shadow: inset 0 -18px 30px rgba(0, 0, 0, .35); transition: background .5s; }
+    .tag { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #ffcf7a; opacity: .85; margin-bottom: 6px; }
+    #text { font-size: 17px; line-height: 1.6; min-height: 90px; white-space: pre-line; }
+    #text b { color: #ffe2a6; }
+    .choices { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+    .choices button { text-align: left; padding: 13px 16px; font-size: 15.5px; line-height: 1.4; color: #f6efdc; cursor: pointer;
+      background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 225, 170, .22); border-radius: 12px; transition: background .15s, transform .1s, border-color .15s; }
+    .choices button:hover { background: rgba(255, 214, 130, .14); border-color: rgba(255, 214, 130, .6); transform: translateX(3px); }
+    .choices button small { display: block; opacity: .55; font-size: 12px; margin-top: 2px; }
+    #stats { margin-top: 18px; font-size: 12.5px; opacity: .6; letter-spacing: .04em; }
+    #stats span { margin-right: 14px; }
+    .foot { margin-top: 14px; font-size: 12px; opacity: .4; text-align: right; }
+    .endcard { border: 1px dashed rgba(255, 220, 160, .3); border-radius: 14px; padding: 14px 16px; margin-top: 16px; background: rgba(255, 220, 150, .06); }
+    .endcard h2 { margin: 0 0 6px; font-size: 20px; color: #ffd98a; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="art">🌄</div>
+    <div class="tag" id="tag">A peaceful story</div>
+    <div id="text"></div>
+    <div class="choices" id="choices"></div>
+    <div id="stats"></div>
+    <div class="foot">Quiet Day · a small RP story by Buffy</div>
+  </div>
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const S = { role: 'newcomer', kind: 0, brave: 0, curious: 0, traveller: 0, kid: 0, gardener: 0, hidden: 0, name: 'friend' };
+    const ROLES = {
+      newcomer: { label: 'a newcomer', art: '🧳🌄🏘️', tag: 'Day one in the village', text: 'The cart stops at the edge of a small town. Lanterns hang on every post, even in the morning. You have one bag, a warm coat, and no plan at all.' },
+      baker:   { label: 'the baker\'s helper', art: '🥖🌄🏘️', tag: 'Early shift at the bakery', text: 'You wake before the sun. The bakery smells of warm bread, and Mira, the baker, is already humming. "Morning! Open the shutters, will you?"' },
+      lantern: { label: 'the lantern keeper', art: '🏮🌄🏘️', tag: 'The lanterns are yours today', text: 'You carry the ring of brass keys that opens every lantern post in town. The morning is soft and grey. One lantern at the square is still glowing from the night before.' },
+    };
+    const A = {
+      square: '🏘️🌳⛲', park: '🌷🏮🌿', evening: '🌙🏮✨', end: '✨🌙🏮', hill: '⛰️🏮🌌',
+    };
+    // Each node: tag, art, text(state) -> html, choices -> [{t, hint, fx, go}]
+    const N = {
+      start: {
+        art: '🌄', tag: 'A peaceful story', text: () => 'Morning light, a small village, and a day with nothing urgent in it.\n\n<b>Who are you today?</b>',
+        choices: [
+          { t: 'A newcomer, just off the cart', hint: 'First day in the village', fx: s => { s.kind += 1; }, go: 'square' },
+          { t: 'The baker\'s helper', hint: 'You know everyone\'s favourite bread', fx: s => { s.kind += 1; s.curious += 1; }, go: 'square' },
+          { t: 'The lantern keeper', hint: 'You look after the village lights', fx: s => { s.curious += 1; }, go: 'square' },
+        ],
+      },
+      square: {
+        art: A.square, tag: 'The village square',
+        text: s => {
+          const r = ROLES[s.role];
+          return r.text + '
+
+' + 'The square is waking up. Mira the baker is carrying a tray of warm buns to her stall when the tray tips — buns roll across the stones.\n\nBy the fountain, a small kid is looking up at a red kite stuck high in an old oak tree.\n\nOn a bench at the edge of the square, a traveller with dusty boots sits alone, watching everyone else.';
+        },
+        choices: [
+          { t: 'Pick up the buns with Mira. Give one to the kid afterwards.', hint: 'Kind', fx: s => { s.kind += 1; s.kid += 1; }, go: 'afterSquare' },
+          { t: 'Climb the oak tree and free the kite.', hint: 'Brave', fx: s => { s.brave += 1; s.kid += 1; }, go: 'afterSquare' },
+          { t: 'Sit on the bench and ask the traveller where they come from.', hint: 'Curious', fx: s => { s.curious += 1; s.traveller += 1; }, go: 'afterSquare' },
+        ],
+      },
+      afterSquare: {
+        art: A.square, tag: 'Late morning',
+        text: s => {
+          let t = 'The morning passes gently. The sun climbs, the market stalls open, and somebody is playing a flute very badly near the well. Nobody minds.\n\n';
+          if (s.kid > 0) t += 'The kid waves at you from the fountain, proudly holding what is left of the morning\'s adventure.\n\n';
+          if (s.traveller > 0) t += 'The traveller told you about a road that runs along the sea, and a town where every door is painted blue.\n\n';
+          t += 'Old Oren the gardener calls from the edge of the park. He has a wheelbarrow full of seedlings and a very flat wheel.';
+          return t;
+        },
+        choices: [
+          { t: 'Help Oren push the wheelbarrow to the park.', hint: 'Kind', fx: s => { s.kind += 1; s.gardener += 1; }, go: 'park' },
+          { t: 'Carry the seedlings by hand, two at a time, and race the wheelbarrow there.', hint: 'Brave', fx: s => { s.brave += 1; s.gardener += 1; }, go: 'park' },
+          { t: 'Ask Oren what kind of flowers they are before you lift anything.', hint: 'Curious', fx: s => { s.curious += 1; s.gardener += 1; }, go: 'park' },
+        ],
+      },
+      park: {
+        art: A.park, tag: 'The park',
+        text: s => 'The park is full of young lantern flowers, not open yet. They only bloom when the sun goes down. Oren says they need water, a little patience, and someone to talk to them, though he is not sure about the last part.\n\nAt the hedge behind the flower beds, you notice a soft blue glow. Something is hidden there.\n\nA shy girl is sitting on the low wall, drawing the flowers in a small notebook.',
+        choices: [
+          { t: 'Water every lantern flower with Oren, one by one.', hint: 'Kind', fx: s => { s.kind += 1; s.gardener += 1; }, go: 'evening' },
+          { t: 'Look behind the hedge to find out what glows.', hint: 'Curious and brave', fx: s => { s.curious += 1; s.brave += 1; s.hidden += 1; }, go: 'hedge' },
+          { t: 'Sit by the girl and ask to see her drawings.', hint: 'Kind and curious', fx: s => { s.kind += 1; s.curious += 1; }, go: 'evening' },
+        ],
+      },
+      hedge: {
+        art: '🫧🌿🏮', tag: 'Behind the hedge',
+        text: s => 'Behind the hedge, in a nest of dry leaves, there is a little glass jar. Inside it, a swarm of baby fireflies is blinking in slow, sleepy blue.\n\nThey must have been left there by someone. Or they are waiting for the night to come.\n\nOren comes over, wiping his hands. "Well, look at that. They will want to be free when the lanterns are lit."',
+        choices: [
+          { t: 'Take the jar gently and carry it to the park for the evening.', hint: 'Kind', fx: s => { s.kind += 1; s.hidden += 1; }, go: 'evening' },
+          { t: 'Ask Oren if the fireflies are yours to set free, or if someone is looking for them.', hint: 'Curious', fx: s => { s.curious += 1; s.gardener += 1; }, go: 'evening' },
+        ],
+      },
+      evening: {
+        art: A.evening, tag: 'Evening — the lantern lighting',
+        text: s => {
+          let t = 'The sun goes down behind the hills. One by one, the villagers come out with their small lanterns. The lantern flowers open in the park, pale gold and slowly swaying.\n\nMira hands out the last of the buns. The kid runs by with the kite. ';
+          if (s.hidden > 0) t += 'You set the baby fireflies free and they drift up around the lantern posts like small blue stars. ';
+          t += '\n\nThen everyone looks at the last unlit lantern, the one on top of the hill.';
+          return t;
+        },
+        choices: [
+          { t: 'Give your lantern to the traveller, who lost theirs on the road.', hint: 'Kind', fx: s => { s.kind += 2; s.traveller += 1; }, go: 'hill' },
+          { t: 'Climb the hill alone and light the high lantern yourself.', hint: 'Brave', fx: s => { s.brave += 2; }, go: 'hill' },
+          { t: 'Walk the hill with Oren and ask him the names of every flower on the way.', hint: 'Curious', fx: s => { s.curious += 2; s.gardener += 1; }, go: 'hill' },
+        ],
+      },
+      hill: {
+        art: A.hill, tag: 'The top of the hill',
+        text: s => 'From the top of the hill you can see the whole village: small roofs, warm windows, the park full of light, the square where you started this morning.\n\nThe high lantern opens like a little sun. Every other lantern seems to answer it.\n\nYour quiet day is almost over.',
+        choices: [
+          { t: 'Rest and look at the village for a while.', go: 'end' },
+        ],
+      },
+    };
+    function addChoice(c) {
+      const b = document.createElement('button');
+      b.innerHTML = c.t + (c.hint ? '<small>' + c.hint + '</small>' : '');
+      b.onclick = () => { if (c.fx) c.fx(S); go(c.go); };
+      $('choices').appendChild(b);
+    }
+    function showStats() {
+      const s = S, top = Math.max(s.kind, s.brave, s.curious);
+      const tag = v => v >= 3 ? '●●●' : v === 2 ? '●●○' : v === 1 ? '●○○' : '○○○';
+      $('stats').innerHTML = '<span>Kind ' + tag(S.kind) + '</span><span>Brave ' + tag(S.brave) + '</span><span>Curious ' + tag(S.curious) + '</span>';
+    }
+    function go(id) {
+      const n = N[id];
+      $('art').textContent = id === 'square' ? ROLES[S.role].art : n.art;
+      $('tag').textContent = id === 'square' ? ROLES[S.role].tag : n.tag;
+      $('text').innerHTML = n.text(S);
+      $('choices').innerHTML = '';
+      if (id === 'end') { renderEnding(); }
+      else for (const c of n.choices) addChoice(c);
+      showStats();
+      window.scrollTo(0, 0);
+    }
+    function renderEnding() {
+      const s = S, r = ROLES[s.role];
+      $('art').textContent = A.end; $('tag').textContent = 'The end of a quiet day';
+      let title, body;
+      const m = Math.max(s.kind, s.brave, s.curious);
+      if (s.kind >= m && s.kind >= 3) {
+        title = 'The heart of the village';
+        body = 'By the end of the day, half the village knows your name. Mira saved you the last bun. Oren gave you a seedling for your window. The kid drew you in the corner of the picture. Small kindnesses, all day long — and the village feels warmer because you were in it.';
+      } else if (s.brave >= m && s.brave >= 3) {
+        title = 'The one who climbed the hill';
+        body = 'You did not wait for someone else to do it. The kite flew again, the fireflies went free, and the highest lantern in the village is burning because you climbed up to light it. Tomorrow, someone will ask you to show them the way up.';
+      } else {
+        title = 'The one who asks questions';
+        body = 'You wanted to know everything: where the traveller came from, what glowed behind the hedge, what the flowers are called. By evening, Oren was calling you his best student, and the village felt less like a strange place and more like a story you had started to learn by heart.';
+      }
+      const box = document.createElement('div'); box.className = 'endcard';
+      box.innerHTML = '<h2>' + title + '</h2><div style="font-size:15px;line-height:1.6;opacity:.92">' + body + '</div>' +
+        '<div style="margin-top:10px;font-size:13px;opacity:.65">You were ' + r.label + '. Kind ' + s.kind + ' · Brave ' + s.brave + ' · Curious ' + s.curious + '.</div>';
+      $('choices').appendChild(box);
+      const again = document.createElement('button'); again.textContent = 'Start a new day';
+      again.onclick = () => { S.role = 'newcomer'; S.kind = S.brave = S.curious = S.traveller = S.kid = S.gardener = S.hidden = 0; go('start'); };
+      $('choices').appendChild(again);
+    }
+    go('start');
+  })();
+  </script>
+</body>
+</html>
